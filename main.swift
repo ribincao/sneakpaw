@@ -5,10 +5,22 @@ import SwiftUI
 final class PetPanel: NSPanel {
     override var canBecomeKey: Bool { false }
     override var canBecomeMain: Bool { false }
+    /// Screen points per drawing unit.
+    var unit = PetView.unit
+    /// Bubbles sit on the cat, not on the empty headroom above it.
+    var catFrame: NSRect {
+        NSRect(x: frame.minX - PetView.canvas.minX*unit, y: frame.minY, width: 268*unit, height: 228*unit)
+    }
+    /// The saved origin is the corner of the original 268 × 228 drawing, so 0.1 positions still work.
+    func saveOrigin() { UserDefaults.standard.set(NSStringFromPoint(catFrame.origin), forKey: "origin") }
+    func place(_ origin: NSPoint) { setFrameOrigin(NSPoint(x: origin.x + PetView.canvas.minX*unit, y: origin.y)) }
 }
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
-    let pet = PetView(frame: CGRect(x: 0, y: 0, width: 201, height: 171))
+    let pet = PetView(frame: CGRect(x: 0, y: 0, width: PetView.canvas.width*PetView.unit, height: PetView.canvas.height*PetView.unit))
+    let sizes: [(String, Double)] = [("Small", 1), ("Medium", 1.4), ("Large", 2)]
+    let sounds = NSMenuItem(title: "Purr and Key Sounds", action: #selector(toggleSounds), keyEquivalent: "")
+    var pointerMonitor: Any?
     lazy var panel = PetPanel(contentRect: pet.bounds, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
     let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     let keys = NSMenuItem(title: "Mimic Typing", action: #selector(toggleKeys), keyEquivalent: "")
@@ -28,7 +40,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         panel.level = .statusBar
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.contentView = pet
-        pet.bounds.size = CGSize(width: 268, height: 228)
+        let size = UserDefaults.standard.double(forKey: "size")
+        resize(size == 0 ? 1 : size)
         restorePosition()
         panel.orderFrontRegardless()
         NotificationCenter.default.addObserver(self, selector: #selector(restorePosition), name: NSApplication.didChangeScreenParametersNotification, object: nil)
@@ -52,12 +65,22 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.target = self
             item.state = style == pet.keyboardStyle ? .on : .off
         }
-        for submenu in [cats, keyboards] {
+        let scales = NSMenu(title: "Size")
+        for (title, scale) in sizes {
+            let item = scales.addItem(withTitle: title, action: #selector(selectSize(_:)), keyEquivalent: "")
+            item.representedObject = scale
+            item.target = self
+            item.state = scale == panel.unit/PetView.unit ? .on : .off
+        }
+        for submenu in [cats, keyboards, scales] {
             menu.addItem(withTitle: submenu.title, action: nil, keyEquivalent: "").submenu = submenu
         }
         menu.addItem(.separator())
         keys.target = self
         menu.addItem(keys)
+        sounds.target = self
+        sounds.state = pet.sound.enabled ? .on : .off
+        menu.addItem(sounds)
         let reset = menu.addItem(withTitle: "Move to Bottom Right of Current Display", action: #selector(resetPosition), keyEquivalent: "")
         reset.target = self
         menu.addItem(.separator())
@@ -68,9 +91,22 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         receiver.received = { [weak self] event in
             guard let self else { return }
             if event.source == "codex" && event.type == "turn.completed" { agentStatus.confirm() }
+            pet.mind.hear()
             replyBubble.show(event.preview.isEmpty ? "Reply ready" : event.preview, source:event.source == "codex" ? "Codex" : event.source, context:event.chat_name, on:panel)
         }
         receiver.start()
+        // Clicks and scrolls in other apps move the cat's own mouse. This needs no permission.
+        let clicks: NSEvent.EventTypeMask = [.leftMouseDown, .leftMouseUp, .rightMouseDown, .rightMouseUp, .scrollWheel]
+        pointerMonitor = NSEvent.addGlobalMonitorForEvents(matching: clicks) { [weak self] event in
+            guard let mind = self?.pet.mind else { return }
+            switch event.type {
+            case .leftMouseDown: mind.click(0, down: true)
+            case .leftMouseUp: mind.click(0, down: false)
+            case .rightMouseDown: mind.click(1, down: true)
+            case .rightMouseUp: mind.click(1, down: false)
+            default: mind.scroll(Float(event.scrollingDeltaY))
+            }
+        }
         if CommandLine.arguments.contains("--agent-settings") { showSettings() }
         menu.addItem(withTitle: "Quit Sneakpaw", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         status.menu = menu
@@ -93,7 +129,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             Preserve my notify setting and existing hooks. Show me how to review and trust the new hook. Then verify the first bubble with a real Codex reply.
             """
             let view = AgentSettings(status:agentStatus,instructions:instructions) { [weak self] in
-                guard let self else { return }; replyBubble.show("This is how a Codex reply will appear.",context:"Sneakpaw",on:panel)
+                guard let self else { return }; pet.mind.hear(); replyBubble.show("This is how a Codex reply will appear.",context:"Sneakpaw",on:panel)
             }
             let window = NSWindow(contentViewController:NSHostingController(rootView:view))
             window.title = "Sneakpaw Settings"
@@ -117,23 +153,51 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
         markSelected(item)
     }
 
+    @objc func selectSize(_ item: NSMenuItem) {
+        guard let scale = item.representedObject as? Double else { return }
+        UserDefaults.standard.set(scale, forKey: "size")
+        // Grow from the desk up, keeping the cat's feet where they are.
+        let old = panel.catFrame
+        resize(scale)
+        panel.place(NSPoint(x: old.midX - panel.catFrame.width/2, y: old.minY))
+        keepVisible()
+        pet.savePosition()
+        markSelected(item)
+    }
+
+    private func resize(_ scale: Double) {
+        panel.unit = PetView.unit*scale
+        panel.setContentSize(CGSize(width: PetView.canvas.width*panel.unit, height: PetView.canvas.height*panel.unit))
+    }
+
+    private func keepVisible() {
+        guard let area = (panel.screen ?? NSScreen.main)?.visibleFrame else { return }
+        let cat = panel.catFrame
+        panel.place(NSPoint(x: max(area.minX, min(cat.minX, area.maxX - cat.width)), y: max(area.minY, min(cat.minY, area.maxY - cat.height))))
+    }
+
+    @objc func toggleSounds() {
+        pet.sound.enabled.toggle()
+        sounds.state = pet.sound.enabled ? .on : .off
+    }
+
     private func markSelected(_ item: NSMenuItem) {
         for option in item.menu?.items ?? [] { option.state = option === item ? .on : .off }
     }
 
     @objc func resetPosition() {
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return }
-        panel.setFrameOrigin(CGPoint(x: screen.visibleFrame.maxX - panel.frame.width - 20, y: screen.visibleFrame.minY + 18))
+        panel.place(CGPoint(x: screen.visibleFrame.maxX - panel.catFrame.width - 20, y: screen.visibleFrame.minY + 18))
         pet.savePosition()
     }
 
     @objc func restorePosition() {
         if let saved = UserDefaults.standard.string(forKey: "origin") {
             let origin = NSPointFromString(saved)
-            let bodyInWindow = pet.convert(CGRect(x: 90, y: 68, width: 72, height: 90), to: nil)
-            let body = bodyInWindow.offsetBy(dx: origin.x, dy: origin.y)
+            let unit = panel.unit
+            let body = CGRect(x: origin.x + 90*unit, y: origin.y + 70*unit, width: 72*unit, height: 90*unit)
             if NSScreen.screens.contains(where: { $0.visibleFrame.contains(body) }) {
-                panel.setFrameOrigin(origin)
+                panel.place(origin)
                 return
             }
         }
@@ -151,6 +215,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             source = nil
             keys.state = .off
             keys.title = "Mimic Typing"
+            pet.hearsKeys = false
             pet.clearKeys()
         } else {
             enableKeys(requestAccess: true)
@@ -208,6 +273,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         tap = port
+        pet.hearsKeys = true
         source = CFMachPortCreateRunLoopSource(nil, port, 0)
         CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
         CGEvent.tapEnable(tap: port, enable: true)

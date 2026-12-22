@@ -21,6 +21,13 @@
 		9ED3D4889F08F081E425820D /* ragdoll-leg.png in Resources */ = {isa = PBXBuildFile; fileRef = 0AC629A72659C77B88A76728 /* ragdoll-leg.png */; };
 		A4B37CA3A61EDF25316DD478 /* bombay.png in Resources */ = {isa = PBXBuildFile; fileRef = CDA53B284765A6C33433E838 /* bombay.png */; };
 		F6EABFA1F2A7B6B330EB5141 /* codex-stop.pl in Resources */ = {isa = PBXBuildFile; fileRef = F27C7C1E3FC51EE1EAD27D0F /* codex-stop.pl */; };
+		6302EC0B03EB4C3D2DA88CD0 /* props.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30BDB64117F3554D413B83F0 /* props.swift */; };
+		1CDFB2565BDBADF6BC2F5D99 /* cat-rig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF89043A5466E2C48A2C942 /* cat-rig.swift */; };
+		4438F609AA3000745EF11266 /* cat-mind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05F0708645254B03F5930D0E /* cat-mind.swift */; };
+		811A5C44FD680AA7490091AE /* cat-renderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7772A202DF816C8B4B67658 /* cat-renderer.swift */; };
+		BBD789BC393ACC5628FF4CF7 /* cat-shaders.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACC773BB8603892E08A21D63 /* cat-shaders.swift */; };
+		A89D9BA14B008008B65131E0 /* cat-sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C3DBBB89E635BE585974A74 /* cat-sound.swift */; };
+		CBBAD09DBBDB6B4AFAEAC12A /* rig.json in Resources */ = {isa = PBXBuildFile; fileRef = C54FE795B1FEEC265BC1A7FD /* rig.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +46,13 @@
 		DD7693995193C033CEA91B22 /* bombay-leg.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = "bombay-leg.png"; sourceTree = "<group>"; };
 		E48FD153C1F3ECE1DAFD8C02 /* pet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = pet.swift; sourceTree = "<group>"; };
 		F27C7C1E3FC51EE1EAD27D0F /* codex-stop.pl */ = {isa = PBXFileReference; includeInIndex = 1; path = "codex-stop.pl"; sourceTree = "<group>"; };
+		30BDB64117F3554D413B83F0 /* props.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "props.swift"; sourceTree = "<group>"; };
+		2FF89043A5466E2C48A2C942 /* cat-rig.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "cat-rig.swift"; sourceTree = "<group>"; };
+		05F0708645254B03F5930D0E /* cat-mind.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "cat-mind.swift"; sourceTree = "<group>"; };
+		A7772A202DF816C8B4B67658 /* cat-renderer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "cat-renderer.swift"; sourceTree = "<group>"; };
+		ACC773BB8603892E08A21D63 /* cat-shaders.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "cat-shaders.swift"; sourceTree = "<group>"; };
+		7C3DBBB89E635BE585974A74 /* cat-sound.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = "cat-sound.swift"; sourceTree = "<group>"; };
+		C54FE795B1FEEC265BC1A7FD /* rig.json */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json; path = "rig.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -60,6 +74,13 @@
 				DFF6D689A81C7142DAB3F82F /* Frameworks */,
 				12EC4EB0BAE28D6D17AB8964 /* main.swift */,
 				E48FD153C1F3ECE1DAFD8C02 /* pet.swift */,
+				C54FE795B1FEEC265BC1A7FD /* rig.json */,
+				7C3DBBB89E635BE585974A74 /* cat-sound.swift */,
+				ACC773BB8603892E08A21D63 /* cat-shaders.swift */,
+				A7772A202DF816C8B4B67658 /* cat-renderer.swift */,
+				05F0708645254B03F5930D0E /* cat-mind.swift */,
+				2FF89043A5466E2C48A2C942 /* cat-rig.swift */,
+				30BDB64117F3554D413B83F0 /* props.swift */,
 				CDA53B284765A6C33433E838 /* bombay.png */,
 				12C360824CF22E93A5648671 /* ragdoll.png */,
 				0AC629A72659C77B88A76728 /* ragdoll-leg.png */,
@@ -161,6 +182,7 @@
 				2EA0F070FBDBE4A635B8EF91 /* install-codex.py in Resources */,
 				7E27CACD83D0B4C8CAF9EF16 /* assets.xcassets in Resources */,
 				14BCA55290ADD1882B9C2C5E /* Coats in Resources */,
+				CBBAD09DBBDB6B4AFAEAC12A /* rig.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -173,6 +195,12 @@
 			files = (
 				75A90F6A2CC537CDDBA08505 /* main.swift in Sources */,
 				482B3C2BEFD95657D352E586 /* pet.swift in Sources */,
+				A89D9BA14B008008B65131E0 /* cat-sound.swift in Sources */,
+				BBD789BC393ACC5628FF4CF7 /* cat-shaders.swift in Sources */,
+				811A5C44FD680AA7490091AE /* cat-renderer.swift in Sources */,
+				4438F609AA3000745EF11266 /* cat-mind.swift in Sources */,
+				1CDFB2565BDBADF6BC2F5D99 /* cat-rig.swift in Sources */,
+				6302EC0B03EB4C3D2DA88CD0 /* props.swift in Sources */,
 				5986C94D1350617E2CC42340 /* agent-events.swift in Sources */,
 				38862DF0ACBFD39213C575A1 /* agent-settings.swift in Sources */,
 			);
@@ -304,14 +332,14 @@
 				CODE_SIGN_ENTITLEMENTS = sneakpaw.entitlements;
 				CODE_SIGN_IDENTITY = "-";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.caolibin.sneakpaw;
 				PRODUCT_NAME = Sneakpaw;
 				SDKROOT = macosx;
@@ -328,14 +356,14 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSUIElement = YES;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 0.2;
 				PRODUCT_BUNDLE_IDENTIFIER = com.caolibin.sneakpaw;
 				PRODUCT_NAME = Sneakpaw;
 				SDKROOT = macosx;

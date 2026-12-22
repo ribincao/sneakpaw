@@ -67,7 +67,7 @@ struct AgentSettings: View {
 
 final class ReplyBubble {
     private let panel = PetPanel(contentRect:NSRect(x:0,y:0,width:235,height:80),styleMask:[.borderless,.nonactivatingPanel],backing:.buffered,defer:false)
-    private weak var pet: NSPanel?
+    private weak var pet: PetPanel?
     private var timer: Timer?
     private var title = ""
     private var message = ""
@@ -81,7 +81,7 @@ final class ReplyBubble {
         panel.collectionBehavior = [.canJoinAllSpaces,.fullScreenAuxiliary,.ignoresCycle]
         panel.level = .statusBar
     }
-    func show(_ text:String, source:String = "Codex", context:String? = nil, on pet:NSPanel) {
+    func show(_ text:String, source:String = "Codex", context:String? = nil, on pet:PetPanel) {
         timer?.invalidate()
         self.pet = pet
         title = context.flatMap { $0.isEmpty ? nil : source + " · " + $0 } ?? source
@@ -90,7 +90,7 @@ final class ReplyBubble {
         lastTick = ProcessInfo.processInfo.systemUptime
         expanded = false
         let screen = pet.screen?.visibleFrame ?? pet.frame
-        above = screen.maxY-pet.frame.maxY >= 72 || screen.maxY-pet.frame.maxY >= pet.frame.minY-screen.minY
+        above = screen.maxY-pet.catFrame.maxY >= 72 || screen.maxY-pet.catFrame.maxY >= pet.catFrame.minY-screen.minY
         layout()
         if panel.parent !== pet { pet.addChildWindow(panel,ordered:.above) }
         panel.orderFrontRegardless()
@@ -134,8 +134,8 @@ final class ReplyBubble {
          .padding(3).frame(width:width)
         let hosting = NSHostingView(rootView:content)
         let height = min(screen.height,ceil(hosting.fittingSize.height))
-        let x = max(screen.minX,min(pet.frame.midX-width/2,screen.maxX-width))
-        let y = above ? pet.frame.maxY-3 : pet.frame.minY-height+3
+        let x = max(screen.minX,min(pet.catFrame.midX-width/2,screen.maxX-width))
+        let y = above ? pet.catFrame.maxY-3 : pet.catFrame.minY-height+3
         panel.contentView = hosting
         panel.setFrame(NSRect(x:x,y:max(screen.minY,min(y,screen.maxY-height)),width:width,height:height),display:true)
     }
