@@ -127,6 +127,10 @@ Open Settings → Agent Notifications → Connect, copy the instructions, and se
 
 The sandboxed app binds only to IPv4 loopback on an ephemeral port. Its pairing file in Application Support is private to the user. The hook posts at most 180 characters of the final reply and exits promptly if Sneakpaw is unavailable. The app retains the last delivery time, not message history. To disconnect, disable the Sneakpaw Stop command in /hooks.
 
+## Who pays
+
+Hobby: no buyer.
+
 ## License
 
 [MIT License](LICENSE)
